@@ -6,7 +6,7 @@ import {
     Legend,
 } from "recharts";
 
-import { useState, useContext } from "react";
+import { useState, useContext, useMemo } from "react";
 import { TaskContext } from "../context/TaskContext";
 
 
@@ -89,36 +89,41 @@ function Stats() {
 
     const COLORS = ["#22c55e", "#ef4444", "#f59e0b"];
 
-    const estadisticasSubcategorias = subcategorias.map((sub) => {
-        const tareasSub = tareasFiltradas.filter(
-            (task) => task.subcategoria === sub
-        );
+    const estadisticasSubcategorias = useMemo(() => {
 
-        const tiempos = tareasSub.map(
-            (task) => task.duracionSegundos || 0
-        );
+        return subcategorias.map((sub) => {
 
-        const promedio =
-            tiempos.reduce((a, b) => a + b, 0) /
-            (tiempos.length || 1);
+            const tareasSub = tareasFiltradas.filter(
+                (task) => task.subcategoria === sub
+            );
 
-        const minimo =
-            tiempos.length > 0
-                ? Math.min(...tiempos)
-                : 0;
+            const tiempos = tareasSub.map(
+                (task) => task.duracionSegundos || 0
+            );
 
-        const maximo =
-            tiempos.length > 0
-                ? Math.max(...tiempos)
-                : 0;
+            const promedio =
+                tiempos.reduce((a, b) => a + b, 0) /
+                (tiempos.length || 1);
 
-        return {
-            subcategoria: sub,
-            promedio,
-            minimo,
-            maximo,
-        };
-    });
+            const minimo =
+                tiempos.length > 0
+                    ? Math.min(...tiempos)
+                    : 0;
+
+            const maximo =
+                tiempos.length > 0
+                    ? Math.max(...tiempos)
+                    : 0;
+
+            return {
+                subcategoria: sub,
+                promedio,
+                minimo,
+                maximo,
+            };
+        });
+
+}, [subcategorias, tareasFiltradas]);
 
     const formatearTiempo = (segundos) => {
         const horas = Math.floor(segundos / 3600);
